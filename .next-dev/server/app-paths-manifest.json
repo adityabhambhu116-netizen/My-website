@@ -1,0 +1,8 @@
+{
+  "/page": "app/page.js",
+  "/menus/page": "app/menus/page.js",
+  "/trophy-room/page": "app/trophy-room/page.js",
+  "/private-events/page": "app/private-events/page.js",
+  "/visit/page": "app/visit/page.js",
+  "/gallery/page": "app/gallery/page.js"
+}

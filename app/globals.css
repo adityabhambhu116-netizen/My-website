@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+/* ============================================================
+   WREN & WOLF — design tokens
+   The palette is not static: a ScrollTrigger writes these
+   variables every frame, carrying the page from Wren's morning
+   (ivory + champagne) to Wolf's night (near-black + brass).
+   Values below are the DAWN stop, i.e. the no-JS default.
+   ============================================================ */
+:root {
+  --bg:      #f7f4ec;
+  --surface: #fffdf7;
+  --ink:     #1a1815;
+  --muted:   #6f6757;
+  --line:    #ded7c4;
+  --accent:  #8b6a35;
+  --mark:    #c9c0a4;   /* tint applied to the engraved brand art */
+  --veil:    0;         /* 0 = day, 1 = night; drives vignettes + glows */
+  --cut:     0;         /* blackout that covers the day→night switch */
+
+  --shell: clamp(1.25rem, 5vw, 6rem);
+  --measure: 62ch;
+
+  --e-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --e-io:  cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-display: var(--font-bodoni), Georgia, serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* A slow ember glow that only exists after dusk. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--veil);
+  background:
+    radial-gradient(120% 80% at 50% 120%, rgba(176, 141, 87, 0.16), transparent 60%),
+    radial-gradient(90% 60% at 15% -10%, rgba(166, 69, 43, 0.10), transparent 65%);
+  transition: opacity 400ms linear;
+}
+
+/* The lights going down. Covers the one frame where the palette inverts, so
+   no copy is ever rendered against a mid-tone it cannot be read on. */
+.cut-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: #08080a;
+  opacity: calc(var(--cut) * 0.94);
+}
+
+::selection { background: var(--accent); color: var(--bg); }
+
+/* ---------- type ---------- */
+.u-label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.u-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+.u-prose {
+  font-family: var(--font-serif);
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.62;
+  max-width: var(--measure);
+  color: var(--muted);
+}
+.u-rule {
+  height: 1px;
+  background: var(--line);
+  transform-origin: left center;
+}
+
+/* ---------- the engraved brand art ---------- */
+/* The brand plates are split into individual assets by
+   scripts/split-brand-art.mjs. Each mark is drawn as a mask over a flat fill
+   so it recolours with the time of day instead of staying a fixed beige. */
+.mark,
+.plate,
+.glyph {
+  background-color: var(--mark);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.plate-wolf {
+  aspect-ratio: 1638 / 697;
+  -webkit-mask-image: url("/brand/wolf.webp");
+  mask-image: url("/brand/wolf.webp");
+}
+
+/* The wolf is rigged in three layers so it can run: body, forequarters,
+   hindquarters. Each piece is emitted at full plate size with the rest
+   transparent, so they stack with no positioning maths. The legs are driven
+   with skewX about the seam — skewX never moves a pixel vertically, so the
+   joint cannot gap. See scripts/rig-wolf.mjs. */
+.wolf-rig {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1638 / 697;
+}
+.wolf-rig > * {
+  position: absolute;
+  inset: 0;
+}
+.plate-wolf-body { -webkit-mask-image: url("/brand/wolf-body.webp"); mask-image: url("/brand/wolf-body.webp"); }
+.plate-wolf-fore { -webkit-mask-image: url("/brand/wolf-fore.webp"); mask-image: url("/brand/wolf-fore.webp"); }
+.plate-wolf-hind { -webkit-mask-image: url("/brand/wolf-hind.webp"); mask-image: url("/brand/wolf-hind.webp"); }
+.plate-wren {
+  aspect-ratio: 320 / 295;
+  -webkit-mask-image: url("/brand/wren.webp");
+  mask-image: url("/brand/wren.webp");
+}
+.glyph-sun {
+  aspect-ratio: 265 / 257;
+  -webkit-mask-image: url("/brand/sun.webp");
+  mask-image: url("/brand/sun.webp");
+}
+.glyph-moon {
+  aspect-ratio: 197 / 202;
+  -webkit-mask-image: url("/brand/moon.webp");
+  mask-image: url("/brand/moon.webp");
+}
+.glyph-oyster {
+  aspect-ratio: 401 / 182;
+  -webkit-mask-image: url("/brand/oyster.webp");
+  mask-image: url("/brand/oyster.webp");
+}
+.glyph-martini {
+  aspect-ratio: 162 / 303;
+  -webkit-mask-image: url("/brand/martini.webp");
+  mask-image: url("/brand/martini.webp");
+}
+.mark-monogram {
+  aspect-ratio: 1152 / 1243;
+  -webkit-mask-image: url("/brand/monogram.webp");
+  mask-image: url("/brand/monogram.webp");
+}
+.mark-crest {
+  aspect-ratio: 1227 / 1295;
+  -webkit-mask-image: url("/brand/wordmark.webp");
+  mask-image: url("/brand/wordmark.webp");
+}
+
+/* ---------- reveal ---------- */
+[data-reveal] { opacity: 0; }
+.no-js [data-reveal],
+.reveal-ready [data-reveal] { opacity: 1; }
+
+/* ---------- controls ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+  transition: color 320ms var(--e-out), border-color 320ms var(--e-out);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 420ms var(--e-out);
+  z-index: -1;
+}
+.btn:hover::before { transform: scaleY(1); }
+.btn:hover { color: var(--bg); }
+.btn-solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn-solid::before { background: var(--accent); }
+.btn-solid:hover { color: var(--ink); border-color: var(--accent); }
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Text links are set small on purpose; this gives them a real target
+   without changing where the type sits. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---------- link underline that draws in ---------- */
+.link-draw {
+  position: relative;
+  text-decoration: none;
+  padding-bottom: 2px;
+}
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 420ms var(--e-out);
+}
+.link-draw:hover::after,
+.link-draw[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ---------- menu rows ---------- */
+.dish {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1.25rem;
+  align-items: baseline;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.dish:last-child { border-bottom: 0; }
+.dish-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.dish-note {
+  grid-column: 1 / 2;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 0.3rem;
+  max-width: 54ch;
+}
+.dish-price {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+}
+
+@keyframes trace {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(300%); }
+}
+
+/* ---------- map ---------- */
+/* An OpenStreetMap embed is the only map that needs no key and sets no
+   third-party cookies, but it arrives in its own colours. Grading it the way
+   the photography is graded — desaturated, warmed, low contrast — lets it sit
+   in the palette, and it inverts after dark alongside everything else. */
+.map-embed {
+  filter: grayscale(1) sepia(0.42) brightness(1.04) contrast(0.86);
+  transition: filter 600ms linear;
+}
+:root[data-night="true"] .map-embed {
+  filter: grayscale(1) sepia(0.5) invert(1) brightness(0.92) contrast(0.9) hue-rotate(180deg);
+}

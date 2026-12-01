@@ -1,0 +1,16 @@
+# Build output — Vercel builds from source.
+.next
+.next-build
+.next-dev
+
+# Source material for the asset pipeline, not served at runtime.
+# scripts/split-brand-art.mjs and scripts/grade-photos.mjs read these to
+# produce public/brand and public/photos, which are what ship.
+assets
+
+# Research notes and the design system reference.
+research
+design-system
+
+# Local tooling.
+.claude
